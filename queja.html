@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacto WhatsApp</title>
+
+<style>
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background: linear-gradient(to right, red, orange, yellow);
+    }
+
+    .contenedor{
+        background:white;
+        width:380px;
+        padding:40px;
+        border-radius:20px;
+        text-align:center;
+        box-shadow:0px 0px 20px rgba(0,0,0,0.3);
+    }
+
+    h1{
+        color:red;
+        margin-bottom:20px;
+        font-size:35px;
+    }
+
+    p{
+        font-size:20px;
+        color:#333;
+        margin-bottom:15px;
+    }
+
+    .numero{
+        font-size:28px;
+        font-weight:bold;
+        color:orange;
+        margin-bottom:25px;
+    }
+
+    button{
+        width:100%;
+        padding:15px;
+        border:none;
+        border-radius:12px;
+        background:red;
+        color:white;
+        font-size:20px;
+        cursor:pointer;
+        transition:0.3s;
+        font-weight:bold;
+    }
+
+    button:hover{
+        background:orange;
+        transform:scale(1.05);
+    }
+
+    .icono{
+        font-size:60px;
+        margin-bottom:20px;
+    }
+
+</style>
+</head>
+
+<body>
+<center>
+<div class="contenedor">
+
+   
+
+    <h1>Contáctanos</h1>
+
+    <p>
+        Comunícate directamente por WhatsApp
+    </p>
+
+
+    <button onclick="abrirWhatsApp()">
+        Abrir WhatsApp
+    </button>
+
+</div>
+
+<script>
+
+function abrirWhatsApp(){
+
+    // NÚMERO YA DEFINIDO
+    let numero = "525537762164";
+
+    // MENSAJE AUTOMÁTICO
+    let mensaje = 
+    "Hola,me gustaria dar un reporte/sugerencia";
+
+    // LINK DE WHATSAPP
+    let url = 
+    "https://wa.me/" + numero + "?text=" + encodeURIComponent(mensaje);
+
+    // ABRIR WHATSAPP
+    window.open(url, "_blank");
+
+}
+
+</script>
+
+
+<style>
+    .boton-naranja {
+      background-color: orange;
+      color: white;
+      padding: 15px 30px;
+      text-decoration: none;
+      font-size: 18px;
+      border-radius: 10px;
+      display: inline-block;
+      transition: background-color 0.3s;
+    }
+
+    .boton-naranja:hover {
+      background-color: darkorange;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botón que lleva a otra página -->
+  <a href="amlh.html" class="boton-naranja">
+    REGRESAR
+  </a>
+</center>
+
+</body>
+</html>

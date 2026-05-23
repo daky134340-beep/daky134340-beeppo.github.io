@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inicio de Sesión - Los Hernández</title>
+
+<style>
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background: linear-gradient(to right, red, orange, yellow);
+    }
+
+    .contenedor{
+        background:white;
+        padding:40px;
+        width:350px;
+        border-radius:20px;
+        box-shadow:0px 0px 15px rgba(0,0,0,0.3);
+        text-align:center;
+    }
+
+    h1{
+        color:red;
+        margin-bottom:20px;
+    }
+
+    input{
+        width:100%;
+        padding:12px;
+        margin:10px 0;
+        border:2px solid orange;
+        border-radius:10px;
+        font-size:16px;
+    }
+
+    button{
+        width:100%;
+        padding:12px;
+        background:red;
+        color:white;
+        border:none;
+        border-radius:10px;
+        font-size:18px;
+        cursor:pointer;
+        margin-top:10px;
+        transition:0.3s;
+    }
+
+    button:hover{
+        background:orange;
+    }
+
+    #mensaje{
+        margin-top:20px;
+        font-size:18px;
+        color:green;
+        font-weight:bold;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1> Los Hernández </h1>
+
+    <h2>Iniciar Sesión</h2>
+
+    <!-- FORMULARIO -->
+    <form id="formulario">
+
+        <input 
+            type="text" 
+            id="usuario" 
+            placeholder="Ingresa tu usuario"
+            required
+        >
+
+        <input 
+            type="email" 
+            id="correo" 
+            placeholder="Ingresa tu correo electrónico"
+            required
+        >
+
+        <input 
+            type="password" 
+            id="password" 
+            placeholder="Ingresa tu contraseña"
+            required
+        >
+
+        <button type="submit">
+            Registrarse
+        </button>
+
+    </form>
+
+    <!-- MENSAJE -->
+    <div id="mensaje"></div>
+
+    <!-- BOTÓN PARA ENTRAR -->
+    <button 
+        id="btnEntrar" 
+        style="display:none;"
+        onclick="irPaginaPrincipal()"
+    >
+        Entrar a la Página Principal
+    </button>
+
+<style>
+    .boton-naranja {
+      background-color: orange;
+      color: white;
+      padding: 15px 30px;
+      text-decoration: none;
+      font-size: 18px;
+      border-radius: 10px;
+      display: inline-block;
+      transition: background-color 0.3s;
+    }
+
+    .boton-naranja:hover {
+      background-color: darkorange;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Botón que lleva a otra página -->
+  <a href="amlh.html" class="boton-naranja">
+   REGRESAR
+  </a>
+
+
+</div>
+
+<script>
+
+    // FORMULARIO
+    const formulario = document.getElementById("formulario");
+
+    formulario.addEventListener("submit", function(event){
+
+        event.preventDefault();
+
+        // OBTENER DATOS
+        let usuario = document.getElementById("usuario").value;
+        let correo = document.getElementById("correo").value;
+        let password = document.getElementById("password").value;
+
+        // GUARDAR DATOS
+        localStorage.setItem("usuario", usuario);
+        localStorage.setItem("correo", correo);
+        localStorage.setItem("password", password);
+
+        // MOSTRAR MENSAJE
+        document.getElementById("mensaje").innerHTML = 
+        " Bienvenido " + usuario + ", tu registro fue exitoso.";
+
+        // MOSTRAR BOTÓN
+        document.getElementById("btnEntrar").style.display = "block";
+
+        // LIMPIAR FORMULARIO
+        formulario.reset();
+
+    });
+
+    // IR A LA PÁGINA PRINCIPAL
+    function irPaginaPrincipal(){
+
+        let usuario = localStorage.getItem("usuario");
+
+        alert("Bienvenido " + usuario );
+
+        // CAMBIAR A OTRA PÁGINA
+        window.location.href = "amlh.html";
+
+    }
+
+</script>
+
+</body>
+</html>

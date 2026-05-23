@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pedidos - Antojitos</title>
+    <style>
+        :root {
+            --rojo: #D32F2F;
+            --naranja: #F57C00;
+            --amarillo: #FBC02D;
+            --amarillo-claro: #FFFDE7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--amarillo-claro);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--rojo);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--rojo);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            color: var(--naranja);
+            border-bottom: 2px solid var(--amarillo);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--naranja);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fff9e6;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--rojo);
+        }
+
+        button {
+            background-color: var(--rojo);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #b71c1c;
+        }
+
+        .btn-add {
+            background-color: var(--naranja);
+            margin-bottom: 20px;
+        }
+
+        .btn-add:hover {
+            background-color: #e65100;
+        }
+
+        .btn-delete {
+            background-color: #757575;
+        }
+
+        .btn-delete:hover {
+            background-color: #555;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-submit {
+            background-color: var(--rojo);
+            font-size: 18px;
+            padding: 15px 30px;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.4);
+        }
+
+        /* Estilos del Ticket */
+        #ticket-area {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed #000;
+            background: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .ticket-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .ticket-line {
+            border-top: 1px dashed #000;
+            margin: 10px 0;
+        }
+
+        .ticket-totals {
+            text-align: right;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .btn-print {
+            background-color: var(--amarillo);
+            color: #333;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .btn-print:hover {
+            background-color: #fbc02d;
+        }
+
+        /* Estilos para impresión */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #ticket-area, #ticket-area * {
+                visibility: visible;
+            }
+            #ticket-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+            }
+            .btn-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Antojitos Mexicanos</h1>
+    
+    <form id="orderForm" onsubmit="generateTicket(event)">
+        
+        <!-- TABLA 1: PRODUCTOS -->
+        <h2>1. Productos (Obligatorio)</h2>
+        <button type="button" class="button btn-add" onclick="addProductRow()">+ Agregar Producto</button>
+        <table id="productsTable">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Precio ($)</th>
+                    <th>Cantidad</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Se inserta la primera fila obligatoria por defecto -->
+                <tr>
+                    <td>
+                        <select class="product-select" required onchange="updatePrice(this)">
+                            <option value="" disabled selected>Selecciona un producto</option>
+                            <option value="20" data-name="Gordita de Chicharrón">Gordita de Chicharrón </option>
+                            <option value="20" data-name="Quesadilla de Queso">Quesadilla de Queso</option>
+                            <option value="20" data-name="Quesadilla de Chicharrón">Quesadilla de Chicharrón </option>
+                            <option value="25" data-name="Gordita de Bistec">Gordita de Bistec</option>
+                            <option value="25" data-name="Gordita de Suadero">Gordita de Suadero</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" class="product-price" readonly value="0">
+                    </td>
+                    <td>
+                        <input type="number" class="product-qty" min="1" value="1" required>
+                    </td>
+                    <td>
+                        <button type="button" class="btn-delete" onclick="deleteRow(this)">Quitar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- TABLA 2: CONDIMENTOS -->
+        <h2>2. Condimentos (Obligatorio)</h2>
+        <button type="button" class="button btn-add" onclick="addCondimentRow()">+ Agregar Condimento</button>
+        <table id="condimentsTable">
+            <thead>
+                <tr>
+                    <th>Condimento</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Se inserta la primera fila obligatoria por defecto -->
+                <tr>
+                    <td>
+                        <select class="condiment-select" required>
+                            <option value="" disabled selected>Selecciona un condimento</option>
+                            <option value="Lechuga">Lechuga</option>
+                            <option value="Queso">Queso</option>
+                            <option value="Cebolla">Cebolla</option>
+                            <option value="Cilantro">Cilantro</option>
+                            <option value="Salsa Verde">Salsa Verde</option>
+                            <option value="Salsa Roja">Salsa Roja</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button type="button" class="btn-delete" onclick="deleteRow(this)">Quitar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- TABLA 3: RESUMEN VISUAL PREVIO (Solo lectura informativa en el formulario) -->
+        <h2>3. Resumen del Pedido</h2>
+        <table id="summaryTable">
+            <thead>
+                <tr>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Subtotal Estimado</td>
+                    <td id="info-subtotal">$0.00</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="actions">
+            <button type="submit" class="btn-submit">Generar Ticket de Compra</button>
+        </div>
+    </form>
+
+    <!-- AREA DEL TICKET -->
+    <div id="ticket-area">
+        <div class="ticket-title">TICKET DE COMPRA</div>
+        <div style="text-align: center; font-size: 12px;">Antojitos Mexicanos: Los Hern&aacute;ndez</div>
+        <div class="ticket-line"></div>
+        
+        <div id="ticket-content"></div>
+        
+        <div class="ticket-line"></div>
+        <div class="ticket-totals" id="ticket-subtotal">Subtotal: $0.00</div>
+        <div class="ticket-totals" id="ticket-iva">IVA (16%): $0.00</div>
+        <div class="ticket-totals" id="ticket-total" style="font-size: 16px;">TOTAL: $0.00</div>
+        
+        <button type="button" class="btn-print" onclick="window.print()">Imprimir Ticket</button>
+    </div>
+</div>
+
+<script>
+    // Actualiza automáticamente el precio al seleccionar un producto
+    function updatePrice(selectElement) {
+        const priceInput = selectElement.closest('tr').querySelector('.product-price');
+        priceInput.value = selectElement.value;
+        calculateLiveSubtotal();
+    }
+
+    // Escucha cambios en las cantidades para actualizar el resumen al instante
+    document.addEventListener('input', function(e) {
+        if(e.target.classList.contains('product-qty')) {
+            calculateLiveSubtotal();
+        }
+    });
+
+    // Calcula de forma dinámica el subtotal en el formulario
+    function calculateLiveSubtotal() {
+        let subtotal = 0;
+        const rows = document.querySelectorAll('#productsTable tbody tr');
+        rows.forEach(row => {
+            const price = parseFloat(row.querySelector('.product-price').value) || 0;
+            const qty = parseInt(row.querySelector('.product-qty').value) || 0;
+            subtotal += price * qty;
+        });
+        document.getElementById('info-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+    }
+
+    // Agrega una nueva fila de productos
+    function addProductRow() {
+        const tbody = document.querySelector('#productsTable tbody');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select class="product-select" required onchange="updatePrice(this)">
+                    <option value="" disabled selected>Selecciona un producto</option>
+                    <option value="20" data-name="Gordita de Chicharrón">Gordita de Chicharrón </option>
+                    <option value="20" data-name="Quesadilla de Queso">Quesadilla de Queso </option>
+                    <option value="20" data-name="Quesadilla de Chicharrón">Quesadilla de Chicharrón</option>
+                    <option value="25" data-name="Gordita de Bistec">Gordita de Bistec</option>
+                    <option value="25" data-name="Gordita de Suadero">Gordita de Suadero </option>
+                </select>
+            </td>
+            <td>
+                <input type="number" class="product-price" readonly value="0">
+            </td>
+            <td>
+                <input type="number" class="product-qty" min="1" value="1" required>
+            </td>
+            <td>
+                <button type="button" class="btn-delete" onclick="deleteRow(this)">Quitar</button>
+            </td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    // Agrega una nueva fila de condimentos
+    function addCondimentRow() {
+        const tbody = document.querySelector('#condimentsTable tbody');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select class="condiment-select" required>
+                    <option value="" disabled selected>Selecciona un condimento</option>
+                    <option value="Lechuga">Lechuga</option>
+                    <option value="Queso">Queso</option>
+                    <option value="Cebolla">Cebolla</option>
+                    <option value="Cilantro">Cilantro</option>
+                    <option value="Salsa Verde">Salsa Verde</option>
+                    <option value="Salsa Roja">Salsa Roja</option>
+                </select>
+            </td>
+            <td>
+                <button type="button" class="btn-delete" onclick="deleteRow(this)">Quitar</button>
+            </td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    // Elimina cualquier fila de las tablas
+    function deleteRow(button) {
+        const row = button.closest('tr');
+        const tbody = row.parentNode;
+        
+        // Evita dejar las tablas vacías para asegurar que se cumpla la obligatoriedad
+        if (tbody.children.length > 1) {
+            row.remove();
+            calculateLiveSubtotal();
+        } else {
+            alert("¡Debes incluir al menos un elemento en esta sección obligatoria!");
+        }
+    }
+
+    // Procesa el formulario, calcula impuestos y genera el Ticket final
+    function generateTicket(event) {
+        event.preventDefault();
+
+        let subtotal = 0;
+        let ticketHTML = '<strong>PRODUCTOS:</strong><br>';
+
+        // Procesar productos elegidos
+        const productRows = document.querySelectorAll('#productsTable tbody tr');
+        productRows.forEach(row => {
+            const select = row.querySelector('.product-select');
+            const option = select.options[select.selectedIndex];
+            const name = option.getAttribute('data-name');
+            const price = parseFloat(row.querySelector('.product-price').value);
+            const qty = parseInt(row.querySelector('.product-qty').value);
+            
+            let totalRow = price * qty;
+            subtotal += totalRow;
+
+            ticketHTML += `${qty}x ${name} - $${totalRow.toFixed(2)}<br>`;
+        });
+
+        // Procesar condimentos elegidos
+        ticketHTML += '<br><strong>CONDIMENTOS:</strong><br>';
+        const condimentRows = document.querySelectorAll('#condimentsTable tbody tr');
+        let condimentosLista = [];
+        condimentRows.forEach(row => {
+            const select = row.querySelector('.condiment-select');
+            const value = select.value;
+            if(value) condimentosLista.push(value);
+        });
+        ticketHTML += condimentosLista.join(', ') + '<br>';
+
+        // Cálculos financieros (IVA del 16% sobre el subtotal)
+        const iva = subtotal * 0.16;
+        const totalConIva = subtotal + iva;
+
+        // Inyectar datos en la sección del ticket
+        document.getElementById('ticket-content').innerHTML = ticketHTML;
+        document.getElementById('ticket-subtotal').innerText = `Subtotal: $${subtotal.toFixed(2)}`;
+        document.getElementById('ticket-iva').innerText = `IVA (16%): $${iva.toFixed(2)}`;
+        document.getElementById('ticket-total').innerText = `TOTAL: $${totalConIva.toFixed(2)}`;
+
+        // Mostrar el ticket en pantalla de forma suave
+        const ticketArea = document.getElementById('ticket-area');
+        ticketArea.style.display = 'block';
+        ticketArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+<style>
+    .boton-naranja {
+      background-color: orange;
+      color: white;
+      padding: 12px 25px;
+      text-decoration: none;
+      font-size: 18px;
+      border-radius: 10px;
+      display: inline-block;
+      transition: background-color 0.3s;
+    }
+
+    .boton-naranja:hover {
+      background-color: darkorange;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botón que lleva a otra página -->
+  <a href="amlh.html" class="boton-naranja">
+    REGRESAR
+  </a>
+
+</body>
+</html>
